@@ -99,13 +99,62 @@ namespace EarthLiveSharp
         {
             if (Interlocked.Exchange(ref inTimer1, 1) == 0)
             {
-                if (timer1.Interval != Cfg.interval * 1000 * 60)
-                    timer1.Interval = Cfg.interval * 1000 * 60; // set the interval
-                System.Threading.Thread.Sleep(5000); // wait 5 secs for Internet reconnection after system resume.
-                Scrap_wrapper.UpdateImage();
-                if (Cfg.setwallpaper)
-                    Wallpaper.Set(Cfg.image_folder + "\\wallpaper.bmp");
-                Interlocked.Exchange(ref inTimer1, 0);
+                try
+                {
+                    if (timer1.Interval != Cfg.interval * 1000 * 60)
+                        timer1.Interval = Cfg.interval * 1000 * 60; // set the interval
+                    if (Scrap_wrapper.IsFirstRun)
+                    {
+                        Scrap_wrapper.IsFirstRun = false;
+                    }
+                    else
+                    {
+                        System.Threading.Thread.Sleep(5000); // wait 5 secs for Internet reconnection after system resume.
+                    }
+                    bool updated = Scrap_wrapper.UpdateImage();
+                    if (updated && Cfg.setwallpaper && !string.IsNullOrEmpty(Scrap_wrapper.LastWallpaperPath))
+                    {
+                        Wallpaper.Set(Scrap_wrapper.LastWallpaperPath);
+                    }
+                    UpdateStatusLabel();
+                }
+                catch (Exception ex)
+                {
+                    Log.Write("timer1_Tick error: " + ex.Message);
+                }
+                finally
+                {
+                    Interlocked.Exchange(ref inTimer1, 0);
+                }
+            }
+        }
+
+        private void UpdateStatusLabel()
+        {
+            if (!serviceRunning) return;
+            string source = Scrap_wrapper.LastActiveSource;
+            string statusText = string.IsNullOrEmpty(source) ? "    Running" : "Running (" + source + ")";
+            string tipText = string.IsNullOrEmpty(source) ? "EarthLive#" : "EarthLive# - " + source;
+            if (tipText.Length > 63) tipText = tipText.Substring(0, 63);
+            if (this.InvokeRequired)
+            {
+                try
+                {
+                    this.BeginInvoke((Action)(() =>
+                    {
+                        if (serviceRunning)
+                        {
+                            runningLabel.Text = statusText;
+                            notifyIcon1.Text = tipText;
+                        }
+                    }));
+                }
+                catch { }
+            }
+            else
+            {
+                runningLabel.Text = statusText;
+                notifyIcon1.Text = tipText;
             }
         }
 
