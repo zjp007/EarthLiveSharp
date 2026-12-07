@@ -202,8 +202,6 @@ namespace EarthLiveSharp
         private List<string> GetOrderedSources()
         {
             List<string> list = new List<string>();
-            bool hasCustom = !string.IsNullOrWhiteSpace(Cfg.custom_mirror_url);
-
             string raw = Cfg.source_order ?? "";
             string[] parts = raw.Split(new char[] { ',', ';', ' ' }, StringSplitOptions.RemoveEmptyEntries);
             for (int i = 0; i < parts.Length; i++)
@@ -215,18 +213,11 @@ namespace EarthLiveSharp
                 }
             }
 
-            if (hasCustom && !list.Contains("custom_mirror"))
-            {
-                list.Insert(0, "custom_mirror");
-            }
-
             if (list.Count == 0)
             {
                 list.Add("himawari_asia");
                 list.Add("himawari_nict");
                 list.Add("himawari_rammb");
-                list.Add("goes18_noaa");
-                list.Add("goes19_noaa");
             }
             return list;
         }
