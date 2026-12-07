@@ -71,7 +71,7 @@ namespace EarthLiveSharp
                 saveTexture = Convert.ToBoolean(GetSetting(app, "saveTexture", "False"));
                 saveDirectory = GetSetting(app, "saveDirectory", "selected Directory");
                 saveMaxCount = Convert.ToInt32(GetSetting(app, "saveMaxCount", "10"));
-                source_order = GetSetting(app, "source_order", "himawari_nict,himawari_rammb,goes18_noaa,goes19_noaa");
+                source_order = GetSetting(app, "source_order", "himawari_asia,himawari_nict,himawari_rammb");
                 custom_mirror_url = GetSetting(app, "custom_mirror_url", "");
                 request_timeout_sec = Convert.ToInt32(GetSetting(app, "request_timeout_sec", "12"));
                 if (request_timeout_sec < 3) request_timeout_sec = 3;
